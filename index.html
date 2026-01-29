@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratori de Ciències - Expert en Mescles</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&display=swap');
+        
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 1);
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05);
+        }
+
+        .tool-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-5px);
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+        }
+
+        .life-icon {
+            transition: all 0.5s ease;
+        }
+
+        .life-lost {
+            filter: grayscale(1) opacity(0.3);
+            transform: scale(0.8) rotate(-15deg);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .shake { animation: shake 0.2s ease-in-out 0s 2; }
+
+        .timer-bar {
+            transition: width 1s linear, background-color 0.3s ease;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="app" class="max-w-3xl w-full glass-card rounded-[2.5rem] overflow-hidden">
+        
+        <!-- PANTALLA D'INICI -->
+        <div id="start-screen" class="p-12 text-center">
+            <div class="mb-8 flex justify-center">
+                <div class="relative bg-white p-6 rounded-3xl shadow-xl border border-slate-100">
+                    <svg class="w-16 h-16 text-blue-600" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M7 21H17C18.6569 21 20 19.6569 20 18V17.5C20 16.5173 19.5186 15.5947 18.7107 15.0294L14 11.732V5H10V11.732L5.28932 15.0294C4.4814 15.5947 4 16.5173 4 17.5V18C4 19.6569 5.34315 21 7 21Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+            </div>
+            
+            <h1 class="text-4xl font-black text-slate-800 mb-2 tracking-tight">Laboratori Pro</h1>
+            <p class="text-slate-500 mb-10 max-w-sm mx-auto">Classifica 20 mostres i tria el material correcte. Estàs preparat per a l'examen?</p>
+            
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button onclick="showGuide()" class="bg-white border-2 border-slate-200 text-slate-700 font-bold py-4 px-8 rounded-2xl hover:bg-slate-50 transition-all">
+                    📖 Guia de Repàs
+                </button>
+                <button onclick="startGame()" class="bg-blue-600 text-white font-bold py-4 px-12 rounded-2xl shadow-lg hover:bg-blue-700 transition-all transform hover:scale-105">
+                    Començar Joc
+                </button>
+            </div>
+        </div>
+
+        <!-- GUIA DE REPÀS -->
+        <div id="guide-screen" class="hidden h-[600px] flex flex-col">
+            <div class="p-8 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h2 class="text-2xl font-black text-slate-800">Guia de Conceptes</h2>
+                <button onclick="showStart()" class="text-slate-400 hover:text-slate-600 font-bold">Tancar ✕</button>
+            </div>
+            <div class="p-8 overflow-y-auto custom-scrollbar flex-grow">
+                <section class="mb-10">
+                    <h3 class="text-blue-600 font-black uppercase text-xs mb-4 tracking-widest">1. Classificació de la Matèria</h3>
+                    <div class="grid gap-4">
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                            <strong class="text-slate-800 block mb-1">Substància Pura:</strong>
+                            <p class="text-sm text-slate-500">Un sol component (H2O, Ferro, Oxigen). No es pot separar per mètodes físics.</p>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                            <strong class="text-slate-800 block mb-1">Mescla Homogènia:</strong>
+                            <p class="text-sm text-slate-500">No es distingeixen els components a simple vista (Aire, Alcohol amb aigua).</p>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                            <strong class="text-slate-800 block mb-1">Mescla Heterogènia:</strong>
+                            <p class="text-sm text-slate-500">Es distingeixen clarament les fases (Aigua i oli, Sorra i pedres).</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section>
+                    <h3 class="text-amber-600 font-black uppercase text-xs mb-4 tracking-widest">2. Mètodes de Separació</h3>
+                    <div class="grid gap-3">
+                        <div class="flex items-center gap-4 p-3 bg-white border border-slate-100 rounded-xl">
+                            <div class="w-10 h-10 bg-amber-50 text-amber-600 rounded-lg flex items-center justify-center">⚗️</div>
+                            <div>
+                                <h4 class="font-bold text-sm">Destil·lació</h4>
+                                <p class="text-xs text-slate-500">Separa líquids miscibles per diferent punt d'ebullició.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4 p-3 bg-white border border-slate-100 rounded-xl">
+                            <div class="w-10 h-10 bg-blue-50 text-blue-600 rounded-lg flex items-center justify-center">☕</div>
+                            <div>
+                                <h4 class="font-bold text-sm">Filtració</h4>
+                                <p class="text-xs text-slate-500">Separa sòlids insolubles d'un líquid amb un filtre.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4 p-3 bg-white border border-slate-100 rounded-xl">
+                            <div class="w-10 h-10 bg-red-50 text-red-600 rounded-lg flex items-center justify-center">🧲</div>
+                            <div>
+                                <h4 class="font-bold text-sm">Imantació</h4>
+                                <p class="text-xs text-slate-500">Separa substàncies metàl·liques (ferromagnètiques).</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4 p-3 bg-white border border-slate-100 rounded-xl">
+                            <div class="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-lg flex items-center justify-center">💧</div>
+                            <div>
+                                <h4 class="font-bold text-sm">Decantació</h4>
+                                <p class="text-xs text-slate-500">Separa líquids no miscibles per densitat (oli/aigua).</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4 p-3 bg-white border border-slate-100 rounded-xl">
+                            <div class="w-10 h-10 bg-purple-50 text-purple-600 rounded-lg flex items-center justify-center">🌀</div>
+                            <div>
+                                <h4 class="font-bold text-sm">Centrifugació</h4>
+                                <p class="text-xs text-slate-500">Separa per densitat utilitzant força rotatòria (sang).</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            <div class="p-8 border-t border-slate-100">
+                <button onclick="startGame()" class="w-full bg-blue-600 text-white font-bold py-4 rounded-2xl">Ho he entès, a jugar!</button>
+            </div>
+        </div>
+
+        <!-- JOC -->
+        <div id="game-screen" class="hidden">
+            <div class="w-full h-2 bg-slate-200">
+                <div id="timer-bar" class="h-full bg-blue-500 timer-bar" style="width: 100%"></div>
+            </div>
+
+            <div class="bg-slate-900 p-6 text-white flex justify-between items-center">
+                <div class="flex gap-2" id="lives-container"></div>
+                <div class="text-center">
+                    <div class="text-[0.6rem] font-black uppercase text-blue-400">Puntuació</div>
+                    <div class="text-xl font-black" id="score-text">0</div>
+                </div>
+                <div class="text-right">
+                    <div class="text-[0.6rem] font-black uppercase text-slate-400">Mostra</div>
+                    <div class="text-xl font-bold" id="progress-text">1 / 20</div>
+                </div>
+            </div>
+            
+            <div class="w-full h-1 bg-slate-800">
+                <div id="progress-bar" class="h-full bg-blue-500 transition-all duration-500" style="width: 5%"></div>
+            </div>
+
+            <div class="p-8">
+                <div id="question-box" class="bg-slate-50 border border-slate-200 rounded-[2rem] p-6 mb-8">
+                    <div id="phase-indicator" class="inline-block px-3 py-1 text-[0.6rem] font-black uppercase rounded-lg mb-4"></div>
+                    <h2 id="item-name" class="text-2xl font-black text-slate-800 mb-2"></h2>
+                    <p id="item-desc" class="text-slate-500 text-sm leading-relaxed"></p>
+                </div>
+
+                <div id="options-container"></div>
+            </div>
+        </div>
+
+        <!-- FEEDBACK OVERLAY -->
+        <div id="feedback-overlay" class="hidden fixed inset-0 bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-6 z-50">
+            <div class="bg-white rounded-[2.5rem] p-8 max-w-sm w-full text-center">
+                <div id="feedback-icon" class="w-20 h-20 mx-auto mb-6 rounded-full flex items-center justify-center text-3xl"></div>
+                <h3 id="feedback-title" class="text-2xl font-black mb-3"></h3>
+                <p id="feedback-body" class="text-slate-500 mb-8 text-sm"></p>
+                <button id="feedback-btn" class="w-full bg-slate-900 text-white font-bold py-4 rounded-2xl">Continuar</button>
+            </div>
+        </div>
+
+        <!-- FINAL -->
+        <div id="final-screen" class="hidden p-12 text-center">
+            <div id="final-status-icon" class="mb-6"></div>
+            <h2 id="final-title" class="text-3xl font-black mb-2"></h2>
+            <div class="grid grid-cols-2 gap-4 mb-10">
+                <div class="bg-slate-50 p-4 rounded-2xl">
+                    <div id="final-score" class="text-3xl font-black">0</div>
+                    <div class="text-[0.6rem] uppercase font-bold text-slate-400">Punts Totals</div>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-2xl">
+                    <div id="final-accuracy" class="text-3xl font-black">0%</div>
+                    <div class="text-[0.6rem] uppercase font-bold text-slate-400">Precisió</div>
+                </div>
+            </div>
+            <button onclick="location.reload()" class="bg-blue-600 text-white font-bold py-4 px-10 rounded-2xl shadow-lg">Tornar a l'Inici</button>
+        </div>
+    </div>
+
+    <script>
+        const database = [
+            { name: "Aigua amb Arena", type: "heterogenea", desc: "Es veu una fase sòlida marró al fons i líquid tèrbol a dalt.", methods: [{ id: "filtre", name: "Filtració", correct: true, why: "El paper de filtre reté el sòlid insoluble." }, { id: "imant", name: "Imantació", correct: false, why: "L'arena no és magnètica." }, { id: "destil", name: "Destil·lació", correct: false, why: "Innecessari per a sòlids." }] },
+            { name: "Alcohol i Aigua", type: "homogenea", desc: "Mescla líquida transparent. No es distingeixen fases.", methods: [{ id: "destil", name: "Destil·lació", correct: true, why: "L'alcohol i l'aigua bullen a temperatures diferents." }, { id: "embut", name: "Decantació", correct: false, why: "Són líquids miscibles." }, { id: "filtre", name: "Filtració", correct: false, why: "No filtrable." }] },
+            { name: "Oli i Aigua", type: "heterogenea", desc: "L'oli flota sobre l'aigua sense barrejar-se.", methods: [{ id: "embut", name: "Decantació", correct: true, why: "L'embut separa líquids de diferent densitat." }, { id: "tamis", name: "Tamisat", correct: false, why: "Només per a sòlids." }, { id: "evap", name: "Evaporació", correct: false, why: "Molta energia per a res." }] },
+            { name: "Ferro i Arena", type: "heterogenea", desc: "Partícules metàl·liques barrejades amb pols.", methods: [{ id: "imant", name: "Imantació", correct: true, why: "L'imant atraurà només el ferro." }, { id: "filtre", name: "Filtració", correct: false, why: "Dos sòlids no es filtren." }, { id: "evap", name: "Evaporació", correct: false, why: "No hi ha líquid." }] },
+            { name: "Sal i Arena", type: "heterogenea", desc: "Grans blancs i grans grisos de mida semblant.", methods: [{ id: "dissol", name: "Dissolució", correct: true, why: "Cal dissoldre la sal primer per separar l'arena." }, { id: "tamis", name: "Tamisat", correct: false, why: "Són de mida semblant." }, { id: "imant", name: "Imantació", correct: false, why: "Cap és magnètic." }] },
+            { name: "Aigua destil·lada", type: "pura", desc: "H2O pura en un flascó de vidre.", methods: [] },
+            { name: "Aigua de Mar", type: "homogenea", desc: "Líquid transparent amb sal totalment dissolta.", methods: [{ id: "evap", name: "Evaporació", correct: true, why: "La sal cristal·litza en evaporar-se el líquid." }, { id: "filtre", name: "Filtració", correct: false, why: "La sal passa el filtre." }, { id: "embut", name: "Decantació", correct: false, why: "La sal no cau." }] },
+            { name: "Sang", type: "heterogenea", desc: "Sota el microscopi es veuen cèl·lules flotant.", methods: [{ id: "centrif", name: "Centrifugació", correct: true, why: "Separa les cèl·lules per densitat i velocitat." }, { id: "destil", name: "Destil·lació", correct: false, why: "Faria bullir la sang." }, { id: "imant", name: "Imantació", correct: false, why: "No magnètica." }] },
+            { name: "Nitrogen Líquid", type: "pura", desc: "Substància elemental a -196ºC.", methods: [] },
+            { name: "Pedres i Arena", type: "heterogenea", desc: "Barreja de pedres i arena fina.", methods: [{ id: "tamis", name: "Tamisat", correct: true, why: "La malla reté les pedres grans." }, { id: "imant", name: "Imantació", correct: false, why: "No és ferro." }, { id: "centrif", name: "Centrifugació", correct: false, why: "No és líquid." }] },
+            { name: "Coure Pur", type: "pura", desc: "Fil metàl·lic de color vermellós.", methods: [] },
+            { name: "Llet", type: "heterogenea", desc: "Col·loide amb greix en suspensió.", methods: [{ id: "centrif", name: "Centrifugació", correct: true, why: "Separa el greix (nata) de la llet." }, { id: "filtre", name: "Filtració", correct: false, why: "El greix passa pel filtre." }, { id: "tamis", name: "Tamisat", correct: false, why: "No serveix." }] },
+            { name: "Aire", type: "homogenea", desc: "Barreja de gasos Nitrogen i Oxigen.", methods: [{ id: "destil", name: "Destil·lació", correct: true, why: "Destil·lació criogènica per separar gasos." }, { id: "imant", name: "Imantació", correct: false, why: "No és magnètic." }, { id: "filtre", name: "Filtració", correct: false, why: "El gas passa pel filtre." }] },
+            { name: "Bronze (Aliatge)", type: "homogenea", desc: "Mescla de coure i estany.", methods: [{ id: "evap", name: "Fusió", correct: true, why: "Es fonen per separar-los per punts de fusió." }, { id: "tamis", name: "Tamisat", correct: false, why: "És un bloc sòlid." }, { id: "imant", name: "Imantació", correct: false, why: "No magnètics." }] },
+            { name: "Grafit", type: "pura", desc: "Carboni pur en estat sòlid.", methods: [] },
+            { name: "Boira", type: "heterogenea", desc: "Gotes d'aigua suspeses en aire.", methods: [{ id: "filtre", name: "Filtració", correct: true, why: "Filtres HEPA poden capturar les gotetes." }, { id: "imant", name: "Imantació", correct: false, why: "No magnètica." }, { id: "evap", name: "Evaporació", correct: false, why: "Ja és aire humit." }] },
+            { name: "Sofre i Ferro", type: "heterogenea", desc: "Pols groga i pols metàl·lica.", methods: [{ id: "imant", name: "Imantació", correct: true, why: "L'imant separa el ferro del sofre." }, { id: "destil", name: "Destil·lació", correct: false, why: "No són líquids." }, { id: "evap", name: "Evaporació", correct: false, why: "Massa calor." }] },
+            { name: "Sosa Càustica", type: "pura", desc: "NaOH en perles blanques.", methods: [] },
+            { name: "Acer", type: "homogenea", desc: "Ferro amb carboni dissolt.", methods: [{ id: "imant", name: "Imantació", correct: false, why: "Tot l'acer és magnètic, no se separa." }, { id: "dissol", name: "Atac químic", correct: true, why: "Mètodes químics per separar els components." }, { id: "tamis", name: "Tamisat", correct: false, why: "És sòlid." }] },
+            { name: "Aigua amb fang", type: "heterogenea", desc: "Líquid marró molt brut.", methods: [{ id: "centrif", name: "Centrifugació", correct: true, why: "Sedimenta el fang ràpidament." }, { id: "imant", name: "Imantació", correct: false, why: "No és magnètic." }, { id: "destil", name: "Destil·lació", correct: false, why: "Brutaria el destil·lador." }] }
+        ];
+
+        const toolsSVG = {
+            filtre: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 4H4v2l6 5v6l4 2v-8l6-5V4z"/></svg>`,
+            imant: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 10V5a3 3 0 0 1 6 0v5h2V5a5 5 0 0 0-10 0v5h2zm14 0V5a3 3 0 0 0-6 0v5h-2V5a5 5 0 0 1 10 0v5h-2zM2 10h20v2H2v-2z"/></svg>`,
+            destil: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="18" r="3"/><path d="M8 15V5h8l2 2v6l-2 2h-8M16 7h-2"/></svg>`,
+            embut: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 2h10l-2 10v8l-6 2v-10L7 2z"/></svg>`,
+            tamis: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 8h8M8 12h8M8 16h8M12 8v8"/></svg>`,
+            evap: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16M7 16l2-4 2 4"/></svg>`,
+            centrif: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4"/></svg>`,
+            dissol: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22a7 7 0 0 0 7-7"/></svg>`
+        };
+
+        let state = {
+            questions: [],
+            currentIdx: 0,
+            phase: 1, 
+            score: 0,
+            lives: 3,
+            correctCount: 0,
+            totalAttempted: 0,
+            timeLeft: 15,
+            timerInterval: null
+        };
+
+        function showGuide() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('guide-screen').classList.remove('hidden');
+        }
+
+        function showStart() {
+            document.getElementById('guide-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+
+        function startGame() {
+            state.questions = [...database].sort(() => Math.random() - 0.5);
+            state.currentIdx = 0;
+            state.score = 0;
+            state.lives = 3;
+            state.correctCount = 0;
+            state.totalAttempted = 0;
+            state.phase = 1;
+            
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('guide-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            updateLivesUI();
+            loadStep();
+        }
+
+        function updateLivesUI() {
+            const container = document.getElementById('lives-container');
+            container.innerHTML = "";
+            for (let i = 0; i < 3; i++) {
+                const life = document.createElement('div');
+                life.className = `life-icon w-8 h-8 ${i >= state.lives ? 'life-lost' : ''}`;
+                life.innerHTML = `<svg viewBox="0 0 24 24" fill="${i >= state.lives ? '#94a3b8' : '#3b82f6'}"><path d="M7 21H17C18.6569 21 20 19.6569 20 18V17.5C20 16.5173 19.5186 15.5947 18.7107 15.0294L14 11.732V5H10V11.732L5.28932 15.0294C4.4814 15.5947 4 16.5173 4 17.5V18C4 19.6569 5.34315 21 7 21Z"/></svg>`;
+                container.appendChild(life);
+            }
+        }
+
+        function startTimer() {
+            clearInterval(state.timerInterval);
+            state.timeLeft = 15;
+            const bar = document.getElementById('timer-bar');
+            bar.style.width = '100%';
+            bar.style.backgroundColor = '#3b82f6';
+            
+            state.timerInterval = setInterval(() => {
+                state.timeLeft--;
+                const percentage = (state.timeLeft / 15) * 100;
+                bar.style.width = percentage + '%';
+                if (state.timeLeft <= 5) bar.style.backgroundColor = '#ef4444';
+                if (state.timeLeft <= 0) {
+                    clearInterval(state.timerInterval);
+                    loseLife("S'ha esgotat el temps!");
+                }
+            }, 1000);
+        }
+
+        function loadStep() {
+            const item = state.questions[state.currentIdx];
+            const container = document.getElementById('options-container');
+            const phaseInd = document.getElementById('phase-indicator');
+            
+            document.getElementById('item-name').innerText = item.name;
+            document.getElementById('item-desc').innerText = item.desc;
+            document.getElementById('progress-text').innerText = `${state.currentIdx + 1} / ${state.questions.length}`;
+            document.getElementById('progress-bar').style.width = `${((state.currentIdx + 1) / state.questions.length) * 100}%`;
+            document.getElementById('score-text').innerText = state.score;
+
+            container.innerHTML = "";
+            startTimer();
+
+            if (state.phase === 1) {
+                phaseInd.innerText = "Fase 1: Classificació";
+                phaseInd.className = "inline-block px-3 py-1 bg-blue-100 text-blue-700 text-[0.6rem] font-black uppercase rounded-lg mb-4";
+                ['pura', 'homogenea', 'heterogenea'].forEach(type => {
+                    const btn = document.createElement('button');
+                    btn.className = "w-full bg-white border-2 border-slate-100 p-5 rounded-2xl font-bold text-slate-700 hover:border-blue-500 hover:bg-blue-50 transition-all flex justify-between mb-2";
+                    btn.innerHTML = `<span>${formatType(type)}</span> <span class="text-blue-300">→</span>`;
+                    btn.onclick = () => checkPhase1(type);
+                    container.appendChild(btn);
+                });
+            } else {
+                phaseInd.innerText = "Fase 2: Escull l'instrument";
+                phaseInd.className = "inline-block px-3 py-1 bg-amber-100 text-amber-700 text-[0.6rem] font-black uppercase rounded-lg mb-4";
+                const grid = document.createElement('div');
+                grid.className = "grid grid-cols-3 gap-4";
+                item.methods.forEach(met => {
+                    const tool = document.createElement('div');
+                    tool.className = "tool-card bg-white border-2 border-slate-100 p-6 rounded-3xl text-center flex flex-col items-center gap-3";
+                    tool.innerHTML = `<div class="w-12 h-12 text-slate-400">${toolsSVG[met.id] || ''}</div><div class="text-[0.6rem] font-black uppercase text-slate-600">${met.name}</div>`;
+                    tool.onclick = () => checkPhase2(met);
+                    grid.appendChild(tool);
+                });
+                container.appendChild(grid);
+            }
+        }
+
+        function checkPhase1(ans) {
+            clearInterval(state.timerInterval);
+            const item = state.questions[state.currentIdx];
+            state.totalAttempted++;
+            if (ans === item.type) {
+                state.score += 10;
+                state.correctCount++;
+                if (item.type === 'pura') {
+                    showFeedback(true, "Molt bé!", "És una substància pura.", nextItem);
+                } else {
+                    showFeedback(true, "Correcte!", "Tria el material de separació.", () => {
+                        state.phase = 2;
+                        loadStep();
+                    });
+                }
+            } else {
+                loseLife(`Era una ${formatType(item.type)}.`);
+            }
+        }
+
+        function checkPhase2(met) {
+            clearInterval(state.timerInterval);
+            state.totalAttempted++;
+            if (met.correct) {
+                state.score += 20;
+                state.correctCount++;
+                showFeedback(true, "Èxit!", met.why, nextItem);
+            } else {
+                loseLife(met.why);
+            }
+        }
+
+        function loseLife(msg) {
+            clearInterval(state.timerInterval);
+            state.lives--;
+            updateLivesUI();
+            document.getElementById('question-box').classList.add('shake');
+            setTimeout(() => document.getElementById('question-box').classList.remove('shake'), 400);
+
+            if (state.lives <= 0) {
+                showFeedback(false, "Fi del joc", "Has perdut totes les vides.", showFinal);
+            } else {
+                showFeedback(false, "Error", msg, nextItem);
+            }
+        }
+
+        function showFeedback(isCorrect, title, body, callback) {
+            const overlay = document.getElementById('feedback-overlay');
+            const icon = document.getElementById('feedback-icon');
+            document.getElementById('feedback-title').innerText = title;
+            document.getElementById('feedback-body').innerText = body;
+            icon.innerHTML = isCorrect ? "✓" : "✕";
+            icon.className = `w-20 h-20 mx-auto mb-6 rounded-full flex items-center justify-center text-3xl ${isCorrect ? 'bg-emerald-100 text-emerald-600' : 'bg-red-100 text-red-600'}`;
+            overlay.classList.remove('hidden');
+            document.getElementById('feedback-btn').onclick = () => {
+                overlay.classList.add('hidden');
+                callback();
+            };
+        }
+
+        function nextItem() {
+            state.phase = 1;
+            state.currentIdx++;
+            if (state.currentIdx < state.questions.length && state.lives > 0) {
+                loadStep();
+            } else {
+                showFinal();
+            }
+        }
+
+        function showFinal() {
+            clearInterval(state.timerInterval);
+            document.getElementById('game-screen').classList.add('hidden');
+            const final = document.getElementById('final-screen');
+            final.classList.remove('hidden');
+            const accuracy = Math.round((state.correctCount / (state.totalAttempted || 1)) * 100);
+            document.getElementById('final-score').innerText = state.score;
+            document.getElementById('final-accuracy').innerText = `${accuracy}%`;
+            document.getElementById('final-status-icon').innerHTML = state.lives > 0 ? "🏆" : "🔬";
+            document.getElementById('final-status-icon').className = "text-6xl mb-6";
+            document.getElementById('final-title').innerText = state.lives > 0 ? "Pràctica Finalitzada" : "Laboratori Tancat";
+        }
+
+        function formatType(t) {
+            return t === 'pura' ? "Substància Pura" : (t === 'homogenea' ? "Mescla Homogènia" : "Mescla Heterogènia");
+        }
+    </script>
+</body>
+</html>
